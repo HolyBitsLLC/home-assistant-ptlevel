@@ -1,5 +1,8 @@
 """Sensor platform for PTLevel integration."""
 
+import re
+from datetime import datetime
+
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -100,5 +103,15 @@ class PTLevelSensor(CoordinatorEntity, SensorEntity):
                 elif self._sensor_key == SENSOR_FIRMWARE:
                     return device.get("firmware_version")
                 elif self._sensor_key == SENSOR_LAST_UPDATE:
-                    return device.get("last_updated")
+                    raw = device.get("last_updated")
+                    if raw:
+                        # Strip ordinal suffix (1st, 2nd, 3rd, 4th, etc.)
+                        cleaned = re.sub(r"(\d+)(st|nd|rd|th)", r"\1", raw)
+                        try:
+                            return datetime.strptime(
+                                cleaned, "%b %d %Y, %I:%M %p"
+                            )
+                        except ValueError:
+                            return None
+                    return None
         return None
