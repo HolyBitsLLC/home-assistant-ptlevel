@@ -1,7 +1,6 @@
 """Tests for PTLevel Home Assistant integration."""
 
 import json
-import pytest
 from pathlib import Path
 
 COMPONENT_DIR = Path(__file__).parent.parent / "custom_components" / "ptlevel"
@@ -46,3 +45,29 @@ def test_constants():
 def test_services_yaml_exists():
     """Verify services.yaml exists (even if mostly commented)."""
     assert (COMPONENT_DIR / "services.yaml").exists()
+
+
+def test_options_flow_strings_present():
+    """The options flow must ship labels for every geometry field."""
+    strings = json.loads((COMPONENT_DIR / "strings.json").read_text())
+    data = strings["options"]["step"]["init"]["data"]
+    for key in (
+        "update_interval",
+        "tank_shape",
+        "tank_diameter_in",
+        "tank_length_in",
+        "tank_width_in",
+        "tank_full_height_in",
+        "tank_capacity_gal",
+    ):
+        assert key in data
+    assert "invalid_geometry" in strings["options"]["error"]
+
+
+def test_translations_options_flow_present():
+    """translations/en.json must mirror strings.json."""
+    translations = json.loads(
+        (COMPONENT_DIR / "translations" / "en.json").read_text()
+    )
+    assert "options" in translations
+    assert "init" in translations["options"]["step"]

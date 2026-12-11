@@ -25,11 +25,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
         with:
-          python-version: "3.12"
-      - run: pip install pytest pytest-cov homeassistant
-      - run: pytest --cov=custom_components/ptlevel --cov-report=xml -v || echo "No tests yet"
-      - uses: codecov/codecov-action@13bc40b3764cf0988e1d17b22c097653982b0dbe # v4.6.0
+          python-version: "3.14"
+      - run: pip install pytest pytest-cov 'homeassistant==2026.10.4'
+      - run: pytest --cov=custom_components/ptlevel --cov-report=xml -v
+      # Coverage upload is informational; a codecov outage must not turn the
+      # test job red. The previous pin (13bc40b...) no longer resolves, which
+      # failed the whole job during action preparation before pytest ran.
+      - uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238 # v4
         if: always()
+        continue-on-error: true
 
   validate:
     runs-on: ${{ github.event_name == 'push' && fromJSON('["self-hosted", "linux", "x64", "krubecible", "holybits-shared"]') || 'ubuntu-latest' }}
