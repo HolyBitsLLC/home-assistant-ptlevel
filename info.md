@@ -2,4 +2,4 @@
 
 Custom integration for ParemTech PTLevel wireless tank monitors.
 
-[Read more](https://github.com/YOUR_ORG/home-assistant-ptlevel)
+[Read more](https://github.com/HolyBitsLLC/home-assistant-ptlevel)
