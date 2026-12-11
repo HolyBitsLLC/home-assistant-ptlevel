@@ -1,5 +1,6 @@
 """The PTLevel integration."""
 
+from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -17,6 +18,18 @@ from .const import (
 from .coordinator import PTLevelCoordinator
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
+
+# Home Assistant 2025.8+ ships ``OptionsFlowWithReload``, which reloads the
+# entry when options change. On older releases the integration reloads it from
+# an update listener instead.
+OPTIONS_FLOW_AUTO_RELOAD = hasattr(config_entries, "OptionsFlowWithReload")
+
+
+async def _async_options_updated(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> None:
+    """Reload the entry after the options flow saved new options."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -46,6 +59,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
+
+    if not OPTIONS_FLOW_AUTO_RELOAD:
+        entry.async_on_unload(
+            entry.add_update_listener(_async_options_updated)
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

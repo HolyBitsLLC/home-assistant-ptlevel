@@ -29,6 +29,16 @@ from .geometry import validate_geometry
 
 _LOGGER = logging.getLogger(__name__)
 
+# ``OptionsFlowWithReload`` (Home Assistant 2025.8+) schedules a reload of the
+# config entry when options change. Older releases only have ``OptionsFlow``;
+# there the integration registers its own update listener (see
+# ``__init__.py``), because mixing an update listener with the reload flow
+# raises in Home Assistant.
+_OPTIONS_FLOW_BASE = getattr(
+    config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
+)
+OPTIONS_FLOW_AUTO_RELOAD = hasattr(config_entries, "OptionsFlowWithReload")
+
 
 def _non_negative_float(value, default: float = 0.0) -> float:
     """Return a non-negative float, falling back to ``default``."""
@@ -143,7 +153,7 @@ class PTLevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return PTLevelOptionsFlowHandler()
 
 
-class PTLevelOptionsFlowHandler(config_entries.OptionsFlowWithReload):
+class PTLevelOptionsFlowHandler(_OPTIONS_FLOW_BASE):
     """Handle PTLevel options, including optional tank geometry."""
 
     async def async_step_init(self, user_input=None) -> FlowResult:

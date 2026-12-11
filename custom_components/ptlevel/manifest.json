@@ -1,10 +1,11 @@
 {
   "domain": "ptlevel",
   "name": "PTLevel",
-  "codeowners": ["@your-github-username"],
+  "codeowners": ["@claywd"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/your-org/home-assistant-ptlevel",
+  "documentation": "https://github.com/HolyBitsLLC/home-assistant-ptlevel",
+  "issue_tracker": "https://github.com/HolyBitsLLC/home-assistant-ptlevel/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
   "version": "0.1.0"
