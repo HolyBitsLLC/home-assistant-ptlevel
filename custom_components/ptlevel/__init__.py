@@ -10,6 +10,8 @@ from .const import (
     CONF_PASSWORD,
     CONF_UPDATE_INTERVAL,
     CONF_USERNAME,
+    DEFAULT_API_BASE,
+    DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
 )
 from .coordinator import PTLevelCoordinator
@@ -21,11 +23,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up PTLevel from a config entry."""
     hass.data.setdefault(DOMAIN, {})
 
+    update_interval = entry.options.get(
+        CONF_UPDATE_INTERVAL,
+        entry.data.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL),
+    )
+
     api = PTDevicesAPI(
         username=entry.data[CONF_USERNAME],
         password=entry.data[CONF_PASSWORD],
-        base_url=entry.data.get(CONF_API_BASE, "https://ptdevices.com"),
-        update_interval=entry.data.get(CONF_UPDATE_INTERVAL, 300),
+        base_url=entry.data.get(CONF_API_BASE, DEFAULT_API_BASE),
+        update_interval=update_interval,
     )
 
     # Authenticate on setup
@@ -33,7 +40,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Config flow should prevent this, but handle gracefully
         return False
 
-    coordinator = PTLevelCoordinator(hass, api)
+    coordinator = PTLevelCoordinator(hass, api, options=entry.options)
 
     # Fetch initial data so we have data when entities subscribe
     await coordinator.async_config_entry_first_refresh()
