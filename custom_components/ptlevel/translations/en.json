@@ -18,5 +18,25 @@
       "cannot_connect": "Cannot connect to PTDevices. Check your API URL and internet connection.",
       "unknown": "An unexpected error occurred."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PTLevel options",
+        "description": "Optionally describe the tank so the integration can derive a volume when the PTLevel service reports 0 (it only computes volume when tank geometry is configured at {vendor_url}). Lengths are inches and capacity is US gallons. Leave every geometry field at 0 to disable derivation. A derived volume is only as accurate as the geometry entered here.",
+        "data": {
+          "update_interval": "Update Interval (seconds)",
+          "tank_shape": "Tank shape",
+          "tank_diameter_in": "Tank diameter (inches, cylinder)",
+          "tank_length_in": "Tank length (inches, rectangle)",
+          "tank_width_in": "Tank width (inches, rectangle)",
+          "tank_full_height_in": "Full tank height (inches)",
+          "tank_capacity_gal": "Full tank capacity (US gallons)"
+        }
+      }
+    },
+    "error": {
+      "invalid_geometry": "Geometry is incomplete. Set the full tank height and either the diameter (cylinder) or length and width (rectangle); capacity alone with the full height also works. Set every geometry field to 0 to disable derivation."
+    }
   }
 }
