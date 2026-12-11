@@ -5,8 +5,8 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/HolyBitsLLC/home-assistant-ptlevel",
-  "issue_tracker": "https://github.com/HolyBitsLLC/home-assistant-ptlevel/issues",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/HolyBitsLLC/home-assistant-ptlevel/issues",
   "requirements": [],
   "version": "0.1.0"
 }
