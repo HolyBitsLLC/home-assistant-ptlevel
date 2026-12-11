@@ -3,6 +3,8 @@
 import inspect
 from types import SimpleNamespace
 
+from homeassistant import config_entries
+
 from custom_components.ptlevel.config_flow import (
     PTLevelConfigFlow,
     PTLevelOptionsFlowHandler,
@@ -32,6 +34,15 @@ def test_options_flow_does_not_assign_config_entry():
     source = inspect.getsource(PTLevelOptionsFlowHandler)
 
     assert "self.config_entry =" not in source
+
+
+def test_options_flow_is_an_options_flow_on_every_supported_version():
+    """The base class is picked per release, but always an OptionsFlow.
+
+    Home Assistant 2025.2+ has ``OptionsFlowWithReload``; older releases only
+    have ``OptionsFlow``. Both must yield a valid flow handler.
+    """
+    assert issubclass(PTLevelOptionsFlowHandler, config_entries.OptionsFlow)
 
 
 def test_options_schema_contains_geometry_fields():
